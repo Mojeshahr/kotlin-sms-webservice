@@ -115,6 +115,8 @@ suspend fun accountInfoAsync(apiKey: String) = withContext(Dispatchers.IO) {
 | `TokenList` | [token-list.kt](examples/v3/token-list.kt) | [token-list.kt](examples/v3-jvm/token-list.kt) | فهرست قالب‌ها |
 | `SendTokenSingle` | [send-token-single.kt](examples/v3/send-token-single.kt) | [send-token-single.kt](examples/v3-jvm/send-token-single.kt) | ارسال قالب به یک شماره |
 | `SendTokenSingle` | [send-token-single-get.kt](examples/v3/send-token-single-get.kt) | [send-token-single-get.kt](examples/v3-jvm/send-token-single-get.kt) | همان، با `GET` |
+| `SendTokenSingleConcatParam` | [send-token-single-concat-param.kt](examples/v3/send-token-single-concat-param.kt) | [send-token-single-concat-param.kt](examples/v3-jvm/send-token-single-concat-param.kt) | مقادیر قالب در رشته `p` با جداکننده نقطه‌ویرگول |
+| `SendTokenSingleConcatParam` | [send-token-single-concat-param-get.kt](examples/v3/send-token-single-concat-param-get.kt) | [send-token-single-concat-param-get.kt](examples/v3-jvm/send-token-single-concat-param-get.kt) | همان، با `GET` |
 | `SendTokenMulti` | [send-token-multi.kt](examples/v3/send-token-multi.kt) | [send-token-multi.kt](examples/v3-jvm/send-token-multi.kt) | یک قالب، چند گیرنده |
 | `StatusById` | [status-by-id.kt](examples/v3/status-by-id.kt) | [status-by-id.kt](examples/v3-jvm/status-by-id.kt) | وضعیت با شناسه سامانه |
 | `StatusByUserTraceId` | [status-by-user-trace-id.kt](examples/v3/status-by-user-trace-id.kt) | [status-by-user-trace-id.kt](examples/v3-jvm/status-by-user-trace-id.kt) | وضعیت با شناسه خودتان |

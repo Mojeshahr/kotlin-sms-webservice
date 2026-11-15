@@ -26,7 +26,7 @@ fun main() {
     payload.addProperty("ApiKey", System.getenv("PAYAM_RESAN_API_KEY"))
 
     val request = HttpRequest.newBuilder()
-        .uri(URI.create("https://api.sms-webservice.com/api/V3/GetInbox"))
+        .uri(URI.create("https://www.payam-resan.com/api/V3/GetInbox"))
         .header("Content-Type", "application/json; charset=utf-8")
         .timeout(Duration.ofSeconds(30))
         .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))

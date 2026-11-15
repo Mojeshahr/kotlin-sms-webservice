@@ -112,6 +112,8 @@ exception is `TokenList`, which the sandbox does not implement.
 | `TokenList` | [token-list.kt](examples/v3/token-list.kt) | [token-list.kt](examples/v3-jvm/token-list.kt) | The account's templates |
 | `SendTokenSingle` | [send-token-single.kt](examples/v3/send-token-single.kt) | [send-token-single.kt](examples/v3-jvm/send-token-single.kt) | Send a template to one number |
 | `SendTokenSingle` | [send-token-single-get.kt](examples/v3/send-token-single-get.kt) | [send-token-single-get.kt](examples/v3-jvm/send-token-single-get.kt) | The same, over `GET` |
+| `SendTokenSingleConcatParam` | [send-token-single-concat-param.kt](examples/v3/send-token-single-concat-param.kt) | [send-token-single-concat-param.kt](examples/v3-jvm/send-token-single-concat-param.kt) | Template values in one semicolon-separated `p` string |
+| `SendTokenSingleConcatParam` | [send-token-single-concat-param-get.kt](examples/v3/send-token-single-concat-param-get.kt) | [send-token-single-concat-param-get.kt](examples/v3-jvm/send-token-single-concat-param-get.kt) | The same, over `GET` |
 | `SendTokenMulti` | [send-token-multi.kt](examples/v3/send-token-multi.kt) | [send-token-multi.kt](examples/v3-jvm/send-token-multi.kt) | One template, many recipients |
 | `StatusById` | [status-by-id.kt](examples/v3/status-by-id.kt) | [status-by-id.kt](examples/v3-jvm/status-by-id.kt) | Status by the service's id |
 | `StatusByUserTraceId` | [status-by-user-trace-id.kt](examples/v3/status-by-user-trace-id.kt) | [status-by-user-trace-id.kt](examples/v3-jvm/status-by-user-trace-id.kt) | Status by your own id |

@@ -32,7 +32,7 @@ fun main() {
         "&Recipients=" + encode("9121112222,9121113333")
 
     val request = HttpRequest.newBuilder()
-        .uri(URI.create("https://api.sms-webservice.com/api/V3/Send?$query"))
+        .uri(URI.create("https://www.payam-resan.com/api/V3/Send?$query"))
         .timeout(Duration.ofSeconds(30))
         .GET()
         .build()

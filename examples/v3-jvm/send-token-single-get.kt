@@ -31,7 +31,7 @@ fun main() {
         "&p1=" + encode("123456")
 
     val request = HttpRequest.newBuilder()
-        .uri(URI.create("https://api.sms-webservice.com/api/V3/SendTokenSingle?$query"))
+        .uri(URI.create("https://www.payam-resan.com/api/V3/SendTokenSingle?$query"))
         .timeout(Duration.ofSeconds(30))
         .GET()
         .build()
