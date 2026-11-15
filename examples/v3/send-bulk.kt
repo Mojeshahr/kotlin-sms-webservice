@@ -35,7 +35,7 @@ fun sendBulk(apiKey: String, sender: Long) {
         .put("Recipients", recipients)
 
     val request = Request.Builder()
-        .url("https://api.sms-webservice.com/api/V3/SendBulk")
+        .url("https://www.payam-resan.com/api/V3/SendBulk")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 

@@ -30,7 +30,7 @@ fun sendTokenSingle(apiKey: String) {
         .put("p1", "123456")
 
     val request = Request.Builder()
-        .url("https://api.sms-webservice.com/api/V3/SendTokenSingle")
+        .url("https://www.payam-resan.com/api/V3/SendTokenSingle")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 

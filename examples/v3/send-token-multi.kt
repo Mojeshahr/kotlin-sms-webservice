@@ -45,7 +45,7 @@ fun sendTokenMulti(apiKey: String) {
         .put("Recipients", recipients)
 
     val request = Request.Builder()
-        .url("https://api.sms-webservice.com/api/V3/SendTokenMulti")
+        .url("https://www.payam-resan.com/api/V3/SendTokenMulti")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 

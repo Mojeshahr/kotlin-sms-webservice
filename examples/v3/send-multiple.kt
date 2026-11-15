@@ -44,7 +44,7 @@ fun sendMultiple(apiKey: String, sender: Long) {
         .put("Recipients", recipients)
 
     val request = Request.Builder()
-        .url("https://api.sms-webservice.com/api/V3/SendMultiple")
+        .url("https://www.payam-resan.com/api/V3/SendMultiple")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 

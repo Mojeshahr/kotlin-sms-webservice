@@ -29,7 +29,7 @@ fun statusByUserTraceId(apiKey: String) {
         .put("UserTraceIds", JSONArray().put(1001L).put(1002L))
 
     val request = Request.Builder()
-        .url("https://api.sms-webservice.com/api/V3/StatusByUserTraceId")
+        .url("https://www.payam-resan.com/api/V3/StatusByUserTraceId")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 

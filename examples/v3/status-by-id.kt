@@ -32,7 +32,7 @@ fun statusById(apiKey: String) {
         .put("Ids", JSONArray().put(9903211L).put(9903212L))
 
     val request = Request.Builder()
-        .url("https://api.sms-webservice.com/api/V3/StatusById")
+        .url("https://www.payam-resan.com/api/V3/StatusById")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 

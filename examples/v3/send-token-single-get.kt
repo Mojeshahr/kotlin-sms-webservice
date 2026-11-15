@@ -19,7 +19,7 @@ import okhttp3.Request
 import org.json.JSONObject
 
 fun sendTokenSingleByQuery(apiKey: String) {
-    val url = "https://api.sms-webservice.com/api/V3/SendTokenSingle".toHttpUrl().newBuilder()
+    val url = "https://www.payam-resan.com/api/V3/SendTokenSingle".toHttpUrl().newBuilder()
         .addQueryParameter("ApiKey", apiKey)
         .addQueryParameter("TemplateKey", "verifycode")
         .addQueryParameter("Destination", "9121112222")

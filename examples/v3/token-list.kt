@@ -25,7 +25,7 @@ fun tokenList(apiKey: String) {
     val payload = JSONObject().put("ApiKey", apiKey)
 
     val request = Request.Builder()
-        .url("https://api.sms-webservice.com/api/V3/TokenList")
+        .url("https://www.payam-resan.com/api/V3/TokenList")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 

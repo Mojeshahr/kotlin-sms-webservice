@@ -1,7 +1,7 @@
 # Working with this repository
 
 You are looking at runnable Kotlin examples for the **Payam Resan** SMS web
-service (`api.sms-webservice.com`, API V3), an Iranian SMS provider. Someone is
+service (`www.payam-resan.com`, API V3), an Iranian SMS provider. Someone is
 probably asking you to add SMS to an Android app or a Kotlin server.
 
 The first decision is which of the two example sets applies. Get that wrong and

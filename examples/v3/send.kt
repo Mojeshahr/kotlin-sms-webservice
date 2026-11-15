@@ -21,7 +21,7 @@ import org.json.JSONObject
 fun send(apiKey: String, sender: Long) {
     // سازنده HttpUrl دقیقاً یک بار encode می‌کند. اگر متن را خودتان هم پیش از
     // این encode کنید، پیامک با نویسه‌های %D8 به گوشی می‌رسد.
-    val url = "https://api.sms-webservice.com/api/V3/Send".toHttpUrl().newBuilder()
+    val url = "https://www.payam-resan.com/api/V3/Send".toHttpUrl().newBuilder()
         .addQueryParameter("ApiKey", apiKey)
         .addQueryParameter("Sender", sender.toString())
         .addQueryParameter("Text", "کد تأیید شما ۱۲۳۴۵۶ است")
