@@ -39,4 +39,4 @@ kotlinc -nowarn -cp "$JARS" "$FILE" -d "$OUT"
 # rule, ask the compiled output what it produced.
 MAIN="$(cd "$OUT" && find . -name '*Kt.class' | head -1 | sed 's#^\./##; s#\.class$##; s#/#.#g')"
 
-exec java -cp "$OUT:$JARS" "$MAIN"
+kotlin -cp "$OUT:$JARS" "$MAIN"
