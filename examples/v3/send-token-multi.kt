@@ -44,13 +44,15 @@ fun sendTokenMulti(apiKey: String) {
         .put("TemplateKey", "postcode")
         .put("Recipients", recipients)
 
-    val request = Request.Builder()
+    val request = Request.Builder().header("source-app", "fsc-kotlin")
         .url("https://www.payam-resan.com/api/V3/SendTokenMulti")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 
     OkHttpClient().newCall(request).execute().use { answer ->
         val response = JSONObject(answer.body!!.string())
+
+        check(response.opt("Success") is Boolean) { "ساختار پاسخ وب‌سرویس معتبر نیست." }
 
         check(response.optBoolean("Success")) {
             "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"
@@ -59,7 +61,7 @@ fun sendTokenMulti(apiKey: String) {
         val result = response.getJSONArray("Result")
         for (index in 0 until result.length()) {
             val message = result.getJSONObject(index)
-            println("${message.get("UserTraceId")} => ${message.getString("FinalText")}")
+            println("${message.get("UserTraceId")} => ${if (message.isNull("FinalText")) "" else message.getString("FinalText")}")
         }
     }
 }

@@ -28,13 +28,15 @@ fun statusByUserTraceId(apiKey: String) {
         .put("ApiKey", apiKey)
         .put("UserTraceIds", JSONArray().put(1001L).put(1002L))
 
-    val request = Request.Builder()
+    val request = Request.Builder().header("source-app", "fsc-kotlin")
         .url("https://www.payam-resan.com/api/V3/StatusByUserTraceId")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 
     OkHttpClient().newCall(request).execute().use { answer ->
         val response = JSONObject(answer.body!!.string())
+
+        check(response.opt("Success") is Boolean) { "ساختار پاسخ وب‌سرویس معتبر نیست." }
 
         check(response.optBoolean("Success")) {
             "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"

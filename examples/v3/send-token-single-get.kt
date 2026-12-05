@@ -26,10 +26,12 @@ fun sendTokenSingleByQuery(apiKey: String) {
         .addQueryParameter("p1", "123456")
         .build()
 
-    val request = Request.Builder().url(url).build()
+    val request = Request.Builder().header("source-app", "fsc-kotlin").url(url).build()
 
     OkHttpClient().newCall(request).execute().use { answer ->
         val response = JSONObject(answer.body!!.string())
+
+        check(response.opt("Success") is Boolean) { "ساختار پاسخ وب‌سرویس معتبر نیست." }
 
         check(response.optBoolean("Success")) {
             "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"
@@ -38,7 +40,7 @@ fun sendTokenSingleByQuery(apiKey: String) {
         val result = response.getJSONArray("Result")
         for (index in 0 until result.length()) {
             val message = result.getJSONObject(index)
-            println("شناسه ${message.get("Id")}، متن نهایی: ${message.getString("FinalText")}")
+            println("شناسه ${message.get("Id")}، متن نهایی: ${if (message.isNull("FinalText")) "" else message.getString("FinalText")}")
         }
     }
 }

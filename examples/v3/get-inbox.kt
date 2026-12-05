@@ -1,8 +1,8 @@
 // GetInbox - پیامک‌هایی که کاربران به خطوط حساب شما فرستاده‌اند.
 //
-// این یک استعلام است، نه webhook: سامانه چیزی به سرور شما نمی‌فرستد و باید
-// خودتان دوره‌ای صدایش بزنید. فاصله را کمتر از چند دقیقه نگذارید، وگرنه به
-// خطای ۲۰ می‌خورید.
+// هر فراخوانی تمام پیام‌های فعلی صندوق را می‌گیرد و برای همیشه حذف می‌کند.
+// پیام‌ها را در کار زمان‌بندی‌شده سرور ذخیره کنید؛ از Activity یا هندلر درخواست
+// این متد را صدا نزنید. فراخوانی بعدی پیام‌های قبلی را برنمی‌گرداند.
 //
 // این مجموعه برای اندروید است. تنها وابستگی‌اش OkHttp است؛ org.json از خود
 // پلتفرم می‌آید. برای کاتلین سمت سرور examples/v3-jvm را بردارید.
@@ -25,13 +25,15 @@ val JSON = "application/json; charset=utf-8".toMediaType()
 fun getInbox(apiKey: String) {
     val payload = JSONObject().put("ApiKey", apiKey)
 
-    val request = Request.Builder()
+    val request = Request.Builder().header("source-app", "fsc-kotlin")
         .url("https://www.payam-resan.com/api/V3/GetInbox")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 
     OkHttpClient().newCall(request).execute().use { answer ->
         val response = JSONObject(answer.body!!.string())
+
+        check(response.opt("Success") is Boolean) { "ساختار پاسخ وب‌سرویس معتبر نیست." }
 
         check(response.optBoolean("Success")) {
             "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"

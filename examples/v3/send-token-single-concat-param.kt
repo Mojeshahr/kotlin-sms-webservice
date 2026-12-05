@@ -30,7 +30,7 @@ fun sendTokenSingleConcatParam(apiKey: String) {
         .put("Destination", 9121112222L)
         .put("p", "BARCODE-AAA;شیراز")
 
-    val request = Request.Builder()
+    val request = Request.Builder().header("source-app", "fsc-kotlin")
         .url("https://www.payam-resan.com/api/V3/SendTokenSingleConcatParam")
         .post(payload.toString().toRequestBody(JSON))
         .build()
@@ -38,11 +38,13 @@ fun sendTokenSingleConcatParam(apiKey: String) {
     OkHttpClient().newCall(request).execute().use { answer ->
         val response = JSONObject(answer.body!!.string())
 
+        check(response.opt("Success") is Boolean) { "ساختار پاسخ وب‌سرویس معتبر نیست." }
+
         check(response.optBoolean("Success")) {
             "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"
         }
 
-        // این متد UserTraceId در ورودی ندارد، پس در پاسخ null برمی‌گردد. اگر
+        // این متد UserTraceId در ورودی ندارد؛ فیلد پاسخ nullable است و مقدارش را سرویس تعیین می‌کند. اگر
         // شناسه پی‌گیری لازم دارید، SendTokenMulti را حتی برای یک گیرنده هم
         // می‌شود به کار برد.
         val result = response.getJSONArray("Result")

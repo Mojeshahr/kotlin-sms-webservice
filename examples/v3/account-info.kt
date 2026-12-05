@@ -29,13 +29,15 @@ val JSON = "application/json; charset=utf-8".toMediaType()
 fun accountInfo(apiKey: String) {
     val payload = JSONObject().put("ApiKey", apiKey)
 
-    val request = Request.Builder()
+    val request = Request.Builder().header("source-app", "fsc-kotlin")
         .url("https://www.payam-resan.com/api/V3/AccountInfo")
         .post(payload.toString().toRequestBody(JSON))
         .build()
 
     OkHttpClient().newCall(request).execute().use { answer ->
         val response = JSONObject(answer.body!!.string())
+
+        check(response.opt("Success") is Boolean) { "ساختار پاسخ وب‌سرویس معتبر نیست." }
 
         check(response.optBoolean("Success")) {
             "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"

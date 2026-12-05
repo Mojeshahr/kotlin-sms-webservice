@@ -27,10 +27,12 @@ fun sendTokenSingleConcatParamByQuery(apiKey: String) {
         .addQueryParameter("p", "BARCODE-AAA;شیراز")
         .build()
 
-    val request = Request.Builder().url(url).build()
+    val request = Request.Builder().header("source-app", "fsc-kotlin").url(url).build()
 
     OkHttpClient().newCall(request).execute().use { answer ->
         val response = JSONObject(answer.body!!.string())
+
+        check(response.opt("Success") is Boolean) { "ساختار پاسخ وب‌سرویس معتبر نیست." }
 
         check(response.optBoolean("Success")) {
             "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"
