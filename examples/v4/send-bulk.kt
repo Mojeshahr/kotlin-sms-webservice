@@ -1,7 +1,6 @@
 // SendBulk (V4) - ارسال یک متن به چند گیرنده.
 //
 // هر دو مسیر Send و SendBulk در V4 از POST و ساختار یکسان استفاده می‌کنند.
-// sendTime برابر null یعنی فوری؛ زمان‌بندی با وقت تهران و بدون Z یا offset است.
 //
 // این مجموعه برای اندروید است؛ تنها وابستگی OkHttp و JSON از org.json است.
 // کلید حساب را در اپ قرار ندهید؛ درخواست عملیاتی باید روی بک‌اند شما انجام شود.
@@ -34,7 +33,6 @@ fun sendBulk(apiKey: String, sender: Long) {
         .put("sender", sender)
         .put("text", "سفارش شما ثبت شد.")
         .put("recipients", recipients)
-        .put("sendTime", JSONObject.NULL)
 
     val request = Request.Builder().header("source-app", "fsc-kotlin")
         .url("https://www.payam-resan.com/uapi/v4/SendBulk")
