@@ -2,8 +2,8 @@
 #
 # Compile and run one example.
 #
-#   ./run.sh examples/v3-jvm/account-info.kt
-#   ./run.sh examples/v3/account-info.kt
+#   ./run.sh examples/v4-jvm/get-account-info.kt
+#   ./run.sh examples/v4/get-account-info.kt
 #
 # Kotlin has no single-file launcher the way java does, so the file is compiled
 # to a temporary directory and then run. This script exists so the examples
@@ -17,7 +17,7 @@ set -euo pipefail
 
 FILE="${1:-}"
 if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
-	echo "usage: ./run.sh examples/v3-jvm/account-info.kt" >&2
+	echo "usage: ./run.sh examples/v4-jvm/get-account-info.kt" >&2
 	exit 1
 fi
 
@@ -35,7 +35,7 @@ trap 'rm -rf "$OUT"' EXIT
 kotlinc -nowarn -cp "$JARS" "$FILE" -d "$OUT"
 
 # The class name kotlinc generates is the file name in PascalCase with a Kt
-# suffix: account-info.kt becomes Account_infoKt. Rather than reproduce that
+# suffix: get-account-info.kt becomes Get_account_infoKt. Rather than reproduce that
 # rule, ask the compiled output what it produced.
 MAIN="$(cd "$OUT" && find . -name '*Kt.class' | head -1 | sed 's#^\./##; s#\.class$##; s#/#.#g')"
 

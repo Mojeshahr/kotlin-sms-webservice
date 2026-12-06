@@ -8,10 +8,12 @@
 # platform it runs on, and the two platforms differ. That is why this repository
 # carries two sets of examples and why each set needs exactly one library:
 #
-#   examples/v3      Android. OkHttp, because java.net.http does not exist there
+#   examples/v4      Android. OkHttp, because java.net.http does not exist there
 #                    and Android's own org.json covers the JSON side for free.
-#   examples/v3-jvm  Server. Gson, because the JDK has an HTTP client but no
+#   examples/v4-jvm  Server. Gson, because the JDK has an HTTP client but no
 #                    JSON parser.
+#
+# The V3 compatibility examples use the same dependencies.
 #
 # The org.json jar below is only for running the Android examples on a desktop
 # JVM to try them out. An Android app does not need it: org.json is part of the
@@ -46,4 +48,4 @@ fetch okio.jar   "https://repo1.maven.org/maven2/com/squareup/okio/okio-jvm/$OKI
 fetch gson.jar   "https://repo1.maven.org/maven2/com/google/code/gson/gson/$GSON/gson-$GSON.jar"
 fetch json.jar   "https://repo1.maven.org/maven2/org/json/json/$JSON/json-$JSON.jar"
 
-echo "get-jars: done. Run an example with  ./run.sh examples/v3-jvm/account-info.kt"
+echo "get-jars: done. Run an example with  ./run.sh examples/v4-jvm/get-account-info.kt"
