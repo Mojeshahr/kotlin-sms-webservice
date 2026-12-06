@@ -6,12 +6,14 @@ consistent with the other language repositories and with the documentation site.
 If you came here to integrate the service into your own project, read
 `AGENTS.md` instead. This file is about changing the examples, not using them.
 
+V4 is recommended for new integrations; V3 remains available for compatibility.
+
 ## Rule one: two sets, and they are not interchangeable
 
 Kotlin is one language on two platforms with different libraries. The split is
 forced, not stylistic:
 
-| | `examples/v3` Android | `examples/v3-jvm` server |
+| | `examples/v4` Android | `examples/v4-jvm` server |
 |---|---|---|
 | HTTP | OkHttp | `java.net.http` |
 | JSON | `org.json` | Gson |
@@ -21,7 +23,7 @@ forced, not stylistic:
 desugaring list does not cover, so a server file will not compile for Android.
 `org.json` is part of Android and absent from the JDK, so the reverse fails
 too. Do not try to merge the two sets, and do not add a second dependency to
-either: one library per set is the line, the same as the Java repository.
+either: one library per set is the line. V3 keeps the same platform split.
 
 `kotlinx-coroutines` is deliberately not a dependency. The functions block and
 the README shows the two-line `withContext(Dispatchers.IO)` wrapper.
@@ -30,7 +32,8 @@ the README shows the two-line `withContext(Dispatchers.IO)` wrapper.
 
 An Android app has no environment variables, and a key shipped inside an APK
 can be extracted. So the Android functions take `apiKey: String` and the header
-of every file says the key must come from the reader's own backend.
+of every file explains that production requests belong on the reader's own backend.
+The app must not receive the service key.
 
 The server set reads `PAYAM_RESAN_API_KEY` from the environment, like every
 other repository in this organisation.
@@ -46,7 +49,7 @@ people who have never seen this repository.
 Two consequences:
 
 - **Full-line comments are stripped** when the region is lifted. Anything the
-  reader must see has to be code. The `Success` check is a `check` or an `if`,
+  reader must see has to be code. The `success` (V4) or `Success` (V3) check is a `check` or an `if`,
   not a note.
 - The file name matches the reference page slug exactly: `send-bulk.kt`,
   `status-by-user-trace-id.kt`. A path with two variants gets two files, the
@@ -56,26 +59,19 @@ In the Android set, `fun main` sits **below** `docs:end` on purpose. It makes
 the file runnable on a desktop for checking, while the documentation tab shows
 only the function a reader would actually call.
 
-The full contract lives in the `handbook` repository, section `docs-site`, file
-`code-samples.md`.
+The API reference is available at [docs.payam-resan.com](https://docs.payam-resan.com).
 
-## Rule four: check Success, never the status code
+## Rule four: validate the response envelope
 
-The service answers `200` to everything, including a wrong key and an empty
-account, so `answer.isSuccessful` proves nothing:
+All operations document HTTP `200`, `429` and `default`. Check the envelope's
+boolean `success` in V4 or `Success` in V3. HTTP errors may lack that envelope.
+V4 also includes `errorCode`, `error`, `moreInfo` and `result`; validate their
+presence before reading the result. Error paths must end non-zero.
 
-```kotlin
-check(response.optBoolean("Success")) {
-    "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"
-}
-```
-
-The server set uses `exitProcess(1)` after printing to stderr instead, matching
-the Java repository. Either way the process must end non-zero.
-
-Read the error out of the JSON element rather than calling `asString` on it. A
-body that is not the usual envelope then prints something readable instead of
-throwing on the error path, which is the worst possible place to throw.
+Keep V4 ids as strings; V3 ids and all phone numbers use `Long`. Follow the
+documented casing: V4 POST uses camelCase; template GET uses `ApiKey`,
+`TemplateKey`, `Destination`, `P1`–`P10` or `P`. V3 preserves its own casing.
+All requests include the optional `source-app: fsc-kotlin` header.
 
 ## Rule five: a version is a folder
 
@@ -93,8 +89,10 @@ even a dead one. Example numbers are `9121112222` upward and the example key is
 
 | Path | What it holds |
 |---|---|
-| `examples/v3/` | one self-contained file per service operation, Android |
-| `examples/v3-jvm/` | the same for server-side Kotlin |
+| `examples/v4/` | one self-contained file per service operation, Android |
+| `examples/v4-jvm/` | the same for server-side Kotlin |
+| `examples/v3/` | V3 Android examples for compatibility |
+| `examples/v3-jvm/` | V3 server examples for compatibility |
 | `lib/get-jars.sh` | fetches the one dependency each set needs |
 | `run.sh` | compiles and runs a single file |
 | `.env.example` | the environment variables the server examples read |
@@ -105,13 +103,15 @@ Compile every file **on its own**. They cannot be compiled together: each
 declares its own top-level `main`, and several declare their own `JSON` or
 `PENDING`, which collide in one compilation unit.
 
-```bash
-./lib/get-jars.sh
-for f in examples/v3/*.kt examples/v3-jvm/*.kt; do ./run.sh "$f" >/dev/null || echo "FAILED $f"; done
-```
+Fetch the existing dependencies with `./lib/get-jars.sh`, then compile one file
+at a time with the jars from `lib/` on the compiler classpath.
 
-Point them at `api/V3SandBox/` before running one for real, so no message goes
-out.
+For runtime checks, use temporary copies pointed at V4
+`https://www.payam-resan.com/uapi/v4/sandbox` or V3
+`https://www.payam-resan.com/api/V3SandBox`. Do not run send examples against
+production as a verification step. V4 `SendMultiple` is unavailable in the
+sandbox; HTTP 404/405 is not a passing check. Sandbox success does not validate
+production credentials or delivery.
 
 ## Git
 

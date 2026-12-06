@@ -1,7 +1,7 @@
 # Working with this repository
 
 You are looking at runnable Kotlin examples for the **Payam Resan** SMS web
-service (`www.payam-resan.com`, API V3), an Iranian SMS provider. Someone is
+service (`www.payam-resan.com`, V4 recommended; V3 for compatibility), an Iranian SMS provider. Someone is
 probably asking you to add SMS to an Android app or a Kotlin server.
 
 The first decision is which of the two example sets applies. Get that wrong and
@@ -9,7 +9,7 @@ the code will not even compile.
 
 ## Rule 1: two sets, and they are not interchangeable
 
-| | `examples/v3/` | `examples/v3-jvm/` |
+| | `examples/v4/` | `examples/v4-jvm/` |
 |---|---|---|
 | For | Android | server — Ktor, Spring Boot, plain JVM |
 | HTTP | OkHttp | `java.net.http` |
@@ -25,9 +25,11 @@ JDK.
 Do not try to merge them, and do not "modernise" an Android example by swapping
 in `java.net.http`.
 
+The V3 compatibility sets (`examples/v3/` and `examples/v3-jvm/`) use the same platform split.
+
 Each set takes exactly one dependency — OkHttp on Android, Gson on the server.
 If the project already has Retrofit, OkHttp is already on the classpath. If it
-uses Ktor Client or `kotlinx.serialization`, keep the payload and the `Success`
+uses Ktor Client or `kotlinx.serialization`, keep the payload and the `success` (V4) or `Success` (V3)
 check and replace only the transport.
 
 ## Rule 2: on Android, the key must not ship in the app
@@ -44,9 +46,9 @@ key. That is why the Android functions take the key as a parameter:
 fun sendBulk(apiKey: String, sender: Long)
 ```
 
-An Android app has no environment variables. The `fun main` below `docs:end` in
-those files exists only so the example can be run from a desktop to try it; in a
-real app that part does not exist and the key comes from the backend.
+An Android app must not receive the service key. The `fun main` below `docs:end`
+exists only for desktop checks. In production the app calls its own backend,
+and that backend keeps the key and calls the service.
 
 For a one-time password this matters more, not less: the app must not get to
 choose which code goes to which number.
@@ -57,32 +59,34 @@ Call one on the main thread and you get `NetworkOnMainThreadException`. Making
 it a suspending function is two lines:
 
 ```kotlin
-suspend fun accountInfoAsync(apiKey: String) = withContext(Dispatchers.IO) {
-    accountInfo(apiKey)
+suspend fun getAccountInfoAsync(apiKey: String) = withContext(Dispatchers.IO) {
+    getAccountInfo(apiKey)
 }
 ```
 
 That needs `kotlinx-coroutines`, which every current Android project already
 has. It is left out of the examples so each file works with one dependency.
 
-## Rule 4: `Success`, never the HTTP status
+## Rule 4: check the response envelope
 
-The service answers `200` to everything, including a wrong key, an empty account
-and a malformed body.
+All V4 and V3 operations document `200`, `429` and `default` responses. HTTP 200
+alone does not prove success; HTTP errors may lack the normal JSON envelope.
+V4 uses `success`, `errorCode`, `error`, `moreInfo` and `result`. V3 uses
+`Success`, `ErrorCode`, `Error` and `Result`. Validate the envelope before reading it.
 
 Android, with opt-accessors so the error path cannot itself throw:
 
 ```kotlin
-check(response.optBoolean("Success")) {
-    "ناموفق. کد ${response.opt("ErrorCode")}: ${response.optString("Error")}"
+check(response.optBoolean("success")) {
+    "ناموفق. کد ${response.opt("errorCode")}: ${response.optString("error")}"
 }
 ```
 
 Server, safe-called and printing the raw elements:
 
 ```kotlin
-if (response["Success"]?.asBoolean != true) {
-    System.err.println("ناموفق. کد ${response["ErrorCode"]}: ${response["Error"]}")
+if (response["success"]?.asBoolean != true) {
+    System.err.println("ناموفق. کد ${response["errorCode"]}: ${response["error"]}")
     exitProcess(1)
 }
 ```
@@ -94,16 +98,19 @@ throwing on the error path, which is the worst possible place to throw.
 Field reads on the success path are strict on purpose — `getString`, `asInt` —
 so a malformed success body fails loudly rather than silently.
 
-## Rule 5: ids and phone numbers are `Long`
+## Rule 5: V4 ids are strings; phone numbers are `Long`
 
-`9121112222` overflows `Int`, and so does a message id:
+V4 message, tracking, group and campaign ids are strings, including status-request
+arrays. Do not convert them to numbers. V3 ids remain `Long`.
+
+`9121112222` overflows `Int`:
 
 ```kotlin
-addProperty("Destination", 9121112222L)
+addProperty("destination", 9121112222L)
 ```
 
-On the way back, read ids as raw elements — `message["Id"]`, not `.asInt`, which
-truncates. `asInt` is only safe for `StatusCode` and `Status`.
+Read V4 ids as strings or raw elements; read V3 ids as raw elements, never `.asInt`.
+Use `asInt` only for documented integer status codes.
 
 ## Rule 6: pick the right method
 
@@ -111,16 +118,19 @@ truncates. `asInt` is only safe for `StatusCode` and `Status`.
 |---|---|---|
 | one text to many people | `SendBulk` | `send-bulk.kt` |
 | a different text per person | `SendMultiple` | `send-multiple.kt` |
-| a one-time password or code | `SendTokenSingle` | `send-token-single.kt` |
+| a template with semicolon parameters | `SendTokenSingleConcatParam` | `send-token-single-concat-param` example |
+| a one-time password or code | `SendOtp` or `SendVoiceOtp` | `send-otp.kt`, `send-voice-otp.kt` |
 | a template to many people | `SendTokenMulti` | `send-token-multi.kt` |
 | delivery status | `StatusByUserTraceId` | `status-by-user-trace-id.kt` |
-| balance and sender lines | `AccountInfo` | `account-info.kt` |
+| balance and sender lines | `GetAccountInfo` | `get-account-info.kt` |
 
-**A one-time password goes through a template**, not free text — that is the
-usual route for OTP, and the template fixes the sender line, which is why
-`SendTokenSingle` takes no `Sender`. `token-list.kt` lists the account's
-templates; `Status == 2` means approved and sendable, `1` awaiting review, `3`
-rejected.
+V4 `SendOtp` and `SendVoiceOtp` send a 4–8 digit code without a dedicated template.
+For an approved template, use `SendTokenSingle` or `SendTokenMulti`. `get-token.kt`
+lists templates: status `2` is approved, `1` pending, `3` rejected, `4` permanently
+rejected. Only `2` is sendable. V3 uses `TokenList` and has statuses `1`, `2`, `3`.
+
+V4 `Send` and `SendBulk` both use POST and identical request and response schemas.
+The full V4 and V3 operation tables are in the READMEs.
 
 **Use the POST variant for OTP**, never `send-token-single-get.kt`. In the GET
 form both the key and the code land in the URL and the web server log.
@@ -131,6 +141,10 @@ The server set has `URLEncoder.encode(value, StandardCharsets.UTF_8)`; the
 Android set uses OkHttp's `addQueryParameter`. Both encode exactly once.
 Pre-encode as well and the message arrives full of `%D8` sequences.
 
+V4 POST fields use camelCase (`apiKey`, `templateKey`, `destination`, `p1`–`p10`, `p`).
+The two GET variants use `ApiKey`, `TemplateKey`, `Destination`, `P1`–`P10`, `P`.
+All requests include the optional `source-app: fsc-kotlin` header.
+
 POST bodies carry `application/json; charset=utf-8` in both sets.
 
 ## Rule 8: phone numbers have no leading zero
@@ -138,23 +152,25 @@ POST bodies carry `application/json; charset=utf-8` in both sets.
 The service wants `9121112222` or `989121112222`. Users type `09121112222` or
 `+989121112222`. Normalise before sending, or you get error `13`.
 
-Ninety-nine recipients per request is the ceiling for `SendBulk`,
+For V3, ninety-nine recipients per request is the ceiling for `SendBulk`,
 `SendMultiple` and `SendTokenMulti`.
 
-## Rule 9: always send a `UserTraceId`
+## Rule 9: send a tracking id where supported
 
-Use the user's own database id. After a timeout or error `100`, resending blind
-may send twice — `StatusByUserTraceId` is the only safe way to learn whether the
-message was registered. `StatusCode == 8` there means the id is not in the
-account, so it is safe to send again.
-
-`SendTokenSingle` is the exception: it has no such input, so its `UserTraceId`
-comes back null. If a trace id is needed for an OTP, use `SendTokenMulti` with a
-single recipient.
+Use a unique `userTraceId` string in V4 (`UserTraceId` as `Long` in V3).
+After a timeout or uncertain outcome, check `StatusByUserTraceId` before resending.
+`statusCode == 8` (`StatusCode` in V3) means the id was not found.
+Both single-template methods have no tracking-id input; use `SendTokenMulti`
+with one recipient when tracking is required. V3 `SendTokenSingle` returns null
+for `UserTraceId`; the concat method's returned nullable value is set by the service.
 
 ## Rule 10: know which errors are worth retrying
 
-These never succeed on retry — fix the cause; retrying only burns the rate limit
+V4 API error `20` is the account's daily/nightly OTP quota, separate from HTTP
+`429` request throttling. Do not reuse the V3 error table for V4. After an
+uncertain send outcome, check tracking status before resending.
+
+For V3, these never succeed on retry — fix the cause; retrying only burns the rate limit
 until the account hits error `20`:
 
 `1`, `2`, `3`, `6`, `8`, `9`, `10`, `11`, `12`, `13`, `14`, `19`
@@ -167,16 +183,15 @@ check with `StatusByUserTraceId` before resending.
 
 Status codes `0`, `1`, `2`, `3` and `10` mean still in flight — query again
 later, and not more often than every few minutes or you will hit error `20`.
-Everything else is final. Branch on `StatusCode`, never on the `Status` text,
+Everything else is final. Branch on V4 `statusCode` (V3 `StatusCode`), never on the status text,
 which is Persian prose meant for humans and can change.
 
 ## Rule 12: `GetInbox` consumes what it returns
 
-The service hands over each incoming message **once**. Never call it from an
-Activity or a request handler: every call consumes unread messages permanently.
-It belongs in a scheduled job on the server.
-
-The sender field is called `Form`, not `From`. That is the service's spelling.
+V4 `GetInbox` retrieves unread messages and marks returned messages as read.
+V3 retrieves the entire current inbox and permanently removes returned messages.
+Persist messages in a scheduled server job, never in an Activity or request handler.
+V4 spells the sender field `from`; V3 spells it `Form`.
 
 ## Running an example from this repo
 
@@ -184,7 +199,7 @@ The sender field is called `Form`, not `From`. That is the service's spelling.
 ./lib/get-jars.sh
 export PAYAM_RESAN_API_KEY='123456-XXXXXXXXXXXXXXX'
 export PAYAM_RESAN_SENDER='30004040'
-./run.sh examples/v3-jvm/account-info.kt
+./run.sh examples/v4-jvm/get-account-info.kt
 ```
 
 `get-jars.sh` fetches OkHttp, Okio, Gson and org.json into `lib/`; `run.sh`
@@ -197,12 +212,23 @@ JVM. A real Android app does not need it.
 
 ## Testing without spending credit
 
-Replace `V3` with `V3SandBox` in the URL. No message is sent and no credit is
-spent. `TokenList` is not implemented there.
+For V4, copy the example and replace the base URL with
+`https://www.payam-resan.com/uapi/v4/sandbox`. `SendMultiple` is unavailable there.
+No message is sent and no credit is spent. HTTP 404/405 or an invalid envelope
+is a failed check.
 
-The sandbox is a simulator, not a mirror of the account: credit is always
-`1234567`, sender lines are invented, and **it accepts any key**. Success there
-proves nothing about the user's real key.
+For V3, replace `V3` with `V3SandBox`. Sandbox `TokenList` returns invented templates.
+Sandbox data is simulated; success proves nothing about the production key.
+
+## V4 phonebook and campaigns
+
+Contacts are matched by `mobile`; inspect row-level `errors`. Group listings do
+not include individual contact details. All amounts are in rials. Timestamps are
+Tehran local time (UTC+03:30), without Z or an offset. In campaign requests,
+`sendTime: null` means immediate sending.
+Drafting does not send. Failed finalization keeps the draft; failed submit deletes
+it. Read campaign recipients only after `recipientsSeeded: true`. Pages start at
+1 and stop at `totalPages`. Campaign recipient statuses have a separate code table.
 
 ## Where the authoritative answers are
 
